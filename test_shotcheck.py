@@ -23,3 +23,24 @@ class TestCheck(unittest.TestCase):
         for ids in [[], ["a","a"]]:
             with self.assertRaises(ValueError):
                 check(Path("."), ids)
+
+
+class TestPortableNames(unittest.TestCase):
+    def test_canonical_equivalence(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d)
+            (folder/"Cafe\u0301.png").write_bytes(b"x")
+            self.assertFalse(any(check(folder, ["Café"]).values()))
+
+    def test_equivalent_ids_are_duplicates(self):
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(ValueError):
+                check(Path(d), ["Café", "Cafe\u0301"])
+
+    def test_metadata_and_real_dot_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d)
+            (folder/"01.png").write_bytes(b"x")
+            (folder/"._01.png").write_bytes(b"\x00\x05\x16\x07" + bytes(30))
+            (folder/"._02.png").write_bytes(b"x")
+            self.assertFalse(any(check(folder, ["01", "._02"]).values()))

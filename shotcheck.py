@@ -2,15 +2,28 @@
 import argparse
 import json
 from pathlib import Path
+from unicodedata import normalize
+
+
+def is_appledouble(path):
+    if not path.name.startswith("._"):
+        return False
+    # RFC 1740, Appendix B. Keep ordinary images with a ._ prefix.
+    with path.open("rb") as stream:
+        return stream.read(4) == bytes.fromhex("00051607")
+
 
 def check(folder, expected):
+    expected = [normalize("NFC", shot) for shot in expected]
     if not expected or len(set(expected)) != len(expected):
         raise ValueError("Shot list must be nonempty and contain unique IDs")
     files = {}
     empty = []
     for p in sorted(folder.iterdir()):
         if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}:
-            files.setdefault(p.stem, []).append(p.name)
+            if is_appledouble(p):
+                continue
+            files.setdefault(normalize("NFC", p.stem), []).append(p.name)
             if not p.stat().st_size:
                 empty.append(p.name)
     return dict(missing=sorted(set(expected)-files.keys()),

@@ -2,7 +2,7 @@
 
 Compare storyboard image filenames with a UTF-8 shot list. Runs locally with Python 3.9+ and no dependencies. Reads only the top level of the folder. No uploads or file changes.
 
-每行写一个镜号，例如 27-04，对应 27-04.png。支持 PNG、JPG、JPEG 和 WebP。镜号区分大小写，扩展名忽略大小写。仅检查文件名和大小，不判断图片能否解码或画面是否正确。
+每行写一个镜号，例如 27-04，对应 27-04.png。支持 PNG、JPG、JPEG 和 WebP。镜号区分大小写，扩展名忽略大小写。核对文件名和大小，并识别 macOS 元数据文件，不判断图片能否解码或画面是否正确。
 
 ```sh
 python3 shotcheck.py ./images shots.txt
@@ -12,6 +12,17 @@ python3 -m unittest -v
 JSON reports missing IDs, unexpected IDs, duplicate filenames sharing a stem, and empty files. Exit codes are 0 for clean, 1 for issues and 2 for invalid input.
 
 输出依次列出缺失镜号、额外镜号、同镜号多文件及零字节文件。空清单或重复镜号会报错。
+
+## Cross-platform filenames · 跨平台文件名
+
+Shot IDs use Unicode NFC for matching and duplicate detection. For example,
+`Café` and `Cafe` followed by a combining acute accent count as one ID.
+Names remain case-sensitive. Duplicate and empty file reports retain the original filenames.
+
+镜号按 Unicode NFC 规范化后匹配。清单中出现等价镜号时，程序返回退出码 2。
+从 Mac 拷贝素材后，只有以 `._` 开头且前四字节符合
+[AppleDouble](https://www.rfc-editor.org/rfc/rfc1740.html) 标识的文件才会被跳过。
+普通的 `._` 前缀图片仍参与检查。程序不会删除或重命名文件。
 
 ## License
 
