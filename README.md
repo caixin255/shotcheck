@@ -1,8 +1,8 @@
 # Shotcheck · 分镜素材核对
 
-Compare storyboard image filenames with a UTF-8 shot list. Runs locally with Python 3.9+ and no dependencies. Reads only the top level of the folder. No uploads or file changes.
+Compare storyboard image filenames with a UTF-8 shot list. Runs locally with Python 3.9+ and no dependencies. Reads only the top level of the folder. No uploads. Source images are read-only.
 
-每行写一个镜号，例如 27-04，对应 27-04.png。支持 PNG、JPG、JPEG 和 WebP。镜号区分大小写，扩展名忽略大小写。核对文件名和大小，并识别 macOS 元数据文件，不判断图片能否解码或画面是否正确。
+每行写一个镜号，例如 27-04，对应 27-04.png。支持 PNG、JPG、JPEG 和 WebP。镜号区分大小写，扩展名忽略大小写。默认核对文件名和大小，并识别 macOS 元数据文件，不判断图片能否解码或画面是否正确。
 
 ```sh
 python3 shotcheck.py ./images shots.txt
@@ -12,6 +12,28 @@ python3 -m unittest -v
 JSON reports missing IDs, unexpected IDs, duplicate filenames sharing a stem, and empty files. Exit codes are 0 for clean, 1 for issues and 2 for invalid input.
 
 输出依次列出缺失镜号、额外镜号、同镜号多文件及零字节文件。空清单或重复镜号会报错。
+
+## Image checks · 图片质检
+
+Use Python 3.10+ for the optional image tools. Keep all three Python modules together.
+The default filename check still works without Pillow.
+
+```sh
+python3 -m pip install -r requirements.txt
+python3 shotcheck.py ./images shots.txt --sequence --inspect --html review.html
+python3 shotcheck.py ./images shots.txt --size 1920 1080 --ratio 16 9
+python3 shotcheck.py ./boards boards.txt --grid --html grid.html
+```
+
+- `--sequence` checks internal numeric suffix gaps per prefix in the list.
+  清单中 A01、A04 会报告 ["A", 2, 3]。仅检查最长 12 位的数字尾号，不推断起止号。
+- `--inspect` decodes the first frame, applies EXIF orientation and groups exact RGBA matches.
+  检查首帧解码与像素完全相同的图片，不判断近似构图、色彩配置或剧情。
+- `--size` and `--ratio` require exact matches. 尺寸和比例按显示方向严格核对。
+- `--grid` flags uniform or transparent cells in an equal 3×3 layout, numbered 1–9 in reading order.
+  仅适合等分九宫格。边框、文字可能遮盖空格，纯色镜头可能误报，需人工复查。
+- `--html` creates a new standalone report. Existing files are never overwritten.
+  报告含文件名，不嵌入图片。使用新的文件名保存。以上图片选项均自动启用解码检查。
 
 ## Cross-platform filenames · 跨平台文件名
 
