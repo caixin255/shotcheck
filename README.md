@@ -1,5 +1,26 @@
 # Shotcheck · 分镜素材核对
 
+[Desktop & CLI v0.1.0](https://github.com/caixin255/shotcheck/releases/tag/v0.1.0) · [Field note / 真实案例](CASE.md) · [Tests](https://github.com/caixin255/shotcheck/actions)
+
+## Desktop · 桌面版
+
+Download and extract the source archive. In the extracted directory, use Python 3.10+
+with Tk and Pillow. The desktop interface and report are in Chinese.
+解压源码后，在该目录运行以下命令。若缺少 Tk，请使用带 Tk 的 Python 发行版。
+
+```sh
+python3 -m pip install -r requirements.txt
+python3 desktop.py
+```
+
+1. 选择图片目录、UTF-8 清单和新报告路径。Choose images, a UTF-8 shot list and a new HTML path.
+2. 尺寸和比例可留空。Only enable grid review for equal 3×3 layouts.
+3. 点击「开始质检」，结束后点击「打开报告」。Start the check, then open the report locally.
+
+报告包含文件名，请在分享前复核。Reports include filenames. No media is uploaded.
+
+## CLI · 命令行
+
 Compare storyboard image filenames with a UTF-8 shot list. Runs locally with Python 3.9+ and no dependencies. Reads only the top level of the folder. No uploads. Source images are read-only.
 
 每行写一个镜号，例如 27-04，对应 27-04.png。支持 PNG、JPG、JPEG 和 WebP。镜号区分大小写，扩展名忽略大小写。默认核对文件名和大小，并识别 macOS 元数据文件，不判断图片能否解码或画面是否正确。
@@ -15,7 +36,7 @@ JSON reports missing IDs, unexpected IDs, duplicate filenames sharing a stem, an
 
 ## Image checks · 图片质检
 
-Use Python 3.10+ for the optional image tools. Keep all three Python modules together.
+Use Python 3.10+ for the optional image tools. Keep the source files together.
 The default filename check still works without Pillow.
 
 ```sh
